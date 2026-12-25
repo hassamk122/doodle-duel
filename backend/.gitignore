@@ -1,0 +1,33 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Output of `go build` / `go install`
+/bin/
+/dist/
+/tmp/
+
+# Test binary, built with `go test -c`
+*.test
+
+# Code coverage profile
+coverage.out
+coverage.html
+
+# Dependency directories (Go modules use go.sum; vendor is usually committed)
+# vendor/
+
+# Go workspace file
+go.work.sum
+
+# Environment variables and secrets
+.env
+
+# IDE and editor files
+.idea/
+.vscode/
