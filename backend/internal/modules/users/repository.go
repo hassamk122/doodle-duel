@@ -10,6 +10,7 @@ import (
 
 type UserRepo interface {
 	CreateUser(ctx context.Context, arg store.CreateUserParams) (store.CreateUserRow, error)
+	GetByUsername(ctx context.Context, username string) (store.GetUserByUsernameRow, error)
 	GetByID(ctx context.Context, user_id pgtype.UUID) (store.GetUserByIDRow, error)
 	GetByEmail(ctx context.Context, email string) (store.GetUserByEmailRow, error)
 	GetByGoogleSub(ctx context.Context, google_sub pgtype.Text) (store.GetUserByGoogleSubRow, error)
@@ -33,6 +34,14 @@ func (r *userRepo) CreateUser(ctx context.Context, arg store.CreateUserParams) (
 		return store.CreateUserRow{}, err
 	}
 
+	return user, nil
+}
+
+func (r *userRepo) GetByUsername(ctx context.Context, username string) (store.GetUserByUsernameRow, error) {
+	user, err := r.q.GetUserByUsername(ctx, username)
+	if err != nil {
+		return store.GetUserByUsernameRow{}, err
+	}
 	return user, nil
 }
 
