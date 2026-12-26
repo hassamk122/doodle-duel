@@ -11,9 +11,9 @@ import (
 )
 
 type Config struct {
-	ServerPort         string
-	DatabaseUrl        string
-	RefreshTokenSecret []byte
+	serverPort         string
+	databaseUrl        string
+	refreshTokenSecret []byte
 }
 
 func LoadConfig() (*Config, error) {
@@ -22,10 +22,22 @@ func LoadConfig() (*Config, error) {
 	}
 
 	return &Config{
-		ServerPort:         os.Getenv("SERVER_PORT"),
-		DatabaseUrl:        os.Getenv("DATABASE_URL"),
-		RefreshTokenSecret: []byte(os.Getenv("REFRESH_TOKEN_SECRET")),
+		serverPort:         os.Getenv("SERVER_PORT"),
+		databaseUrl:        os.Getenv("DATABASE_URL"),
+		refreshTokenSecret: []byte(os.Getenv("REFRESH_TOKEN_SECRET")),
 	}, nil
+}
+
+func (c *Config) GetServerPort() string {
+	return c.serverPort
+}
+
+func (c *Config) GetDatabaseUrl() string {
+	return c.databaseUrl
+}
+
+func (c *Config) GetRefreshTokenSecret() []byte {
+	return c.refreshTokenSecret
 }
 
 func ConnectToDatabase(dbUrl string) *sql.DB {
