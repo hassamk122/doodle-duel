@@ -24,8 +24,8 @@ clean:
 
 migrate-up:
 	@echo "Migrating up"
-	@bash -c 'export $$(grep -v "^#" .env | tr -d "\r" | xargs) && GOOSE_DRIVER=postgres goose -dir /migrations up'
+	@bash -c 'export $$(grep -v "^#" .env | tr -d "\r" | xargs) && GOOSE_DRIVER=postgres goose -dir ./migrations up'
 
 migrate-down:
 	@echo "Migrating down"
-	@bash -c 'export $$(grep -v "^#" .env | tr -d "\r" | xargs) && GOOSE_DRIVER=postgres goose -dir /migrations up'
+	@bash -c 'export $$(grep -v "^#" .env | tr -d "\r" | xargs) && GOOSE_DRIVER=postgres goose -dir ./migrations down'

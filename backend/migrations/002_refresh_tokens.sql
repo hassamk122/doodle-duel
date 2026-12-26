@@ -1,4 +1,4 @@
--- +gooose UP
+-- +goose Up
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 CREATE TABLE IF NOT EXISTS refresh_tokens(
@@ -17,5 +17,5 @@ CREATE TABLE IF NOT EXISTS refresh_tokens(
 -- Add index for faster token lookup
 CREATE INDEX IF NOT EXISTS idx_refresh_tokens_token ON refresh_tokens(token);
 
--- +gooose DOWN
+-- +goose Down
 DROP TABLE IF EXISTS refresh_tokens;

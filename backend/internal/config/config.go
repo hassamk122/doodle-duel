@@ -14,7 +14,6 @@ type Config struct {
 	ServerPort         string
 	DatabaseUrl        string
 	RefreshTokenSecret []byte
-	Environment        string
 }
 
 func LoadConfig() (*Config, error) {
@@ -26,7 +25,6 @@ func LoadConfig() (*Config, error) {
 		ServerPort:         os.Getenv("SERVER_PORT"),
 		DatabaseUrl:        os.Getenv("DATABASE_URL"),
 		RefreshTokenSecret: []byte(os.Getenv("REFRESH_TOKEN_SECRET")),
-		Environment:        os.Getenv("ENVIRONMENT"),
 	}, nil
 }
 
