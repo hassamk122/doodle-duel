@@ -24,6 +24,7 @@ type User struct {
 	Username     string           `json:"username"`
 	Email        string           `json:"email"`
 	PasswordHash string           `json:"password_hash"`
+	GoogleSub    pgtype.Text      `json:"google_sub"`
 	CreatedAt    pgtype.Timestamp `json:"created_at"`
 	UpdatedAt    pgtype.Timestamp `json:"updated_at"`
 }

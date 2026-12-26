@@ -13,5 +13,9 @@ CREATE TABLE IF NOT EXISTS refresh_tokens(
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+
+-- Add index for faster token lookup
+CREATE INDEX IF NOT EXISTS idx_refresh_tokens_token ON refresh_tokens(token);
+
 -- +gooose DOWN
 DROP TABLE IF EXISTS refresh_tokens;
