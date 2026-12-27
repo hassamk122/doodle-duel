@@ -9,6 +9,7 @@ import (
 )
 
 type UserRepo interface {
+	WithTx(q *store.Queries) UserRepo
 	CreateUser(ctx context.Context, arg store.CreateUserParams) (store.CreateUserRow, error)
 	GetByUsername(ctx context.Context, username string) (store.GetUserByUsernameRow, error)
 	GetByID(ctx context.Context, user_id pgtype.UUID) (store.GetUserByIDRow, error)
@@ -25,6 +26,16 @@ func NewUserRepo(pool *pgxpool.Pool) UserRepo {
 	return &userRepo{
 		pool: pool,
 		q:    store.New(pool),
+	}
+}
+
+func (r *userRepo) WithTx(q *store.Queries) UserRepo {
+	if q == nil {
+		return r
+	}
+	return &userRepo{
+		pool: r.pool,
+		q:    q,
 	}
 }
 

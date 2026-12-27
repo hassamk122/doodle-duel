@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 	refreshtokens "github.com/hassamk122/doodle_duel/internal/modules/refresh_tokens"
 	users "github.com/hassamk122/doodle_duel/internal/modules/users"
+	"github.com/hassamk122/doodle_duel/internal/platform/sql"
 	"github.com/hassamk122/doodle_duel/internal/platform/sql/store"
 	"github.com/hassamk122/doodle_duel/internal/utils"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -24,16 +25,19 @@ type authService struct {
 	userRepo         users.UserRepo
 	refreshTokenRepo refreshtokens.RefreshTokenRepo
 	tokenService     TokenService
+	txRunner         sql.TxRunner
 }
 
 func NewAuthService(
 	userRepo users.UserRepo,
 	refreshTokenRepo refreshtokens.RefreshTokenRepo,
-	tokenService TokenService) *authService {
+	tokenService TokenService,
+	txRunner sql.TxRunner) *authService {
 	return &authService{
 		userRepo:         userRepo,
 		refreshTokenRepo: refreshTokenRepo,
 		tokenService:     tokenService,
+		txRunner:         txRunner,
 	}
 }
 
@@ -80,6 +84,40 @@ func (s *authService) Login(ctx context.Context, userDto LoginUserDTO) (TokenPai
 	return s.issuePair(ctx, user, familyID, now)
 }
 
+func (s *authService) Logout(ctx context.Context, refreshToken string) error {
+	if refreshToken == "" {
+		return nil
+	}
+
+	payload, err := s.tokenService.Decode(refreshToken, RefreshToken)
+	if err != nil {
+		return nil
+	}
+
+	record, err := s.refreshTokenRepo.GetByToken(ctx, refreshToken)
+	if err != nil {
+		if errors.Is(err, ErrRefreshTokenNotFound) {
+			return nil
+		}
+		return fmt.Errorf("failed to get refresh token: %w", err)
+	}
+
+	if !record.UserID.Valid ||
+		!record.FamilyID.Valid ||
+		payload.FamilyID == nil ||
+		uuid.UUID(record.UserID.Bytes) != payload.Subject ||
+		uuid.UUID(record.FamilyID.Bytes) != *payload.FamilyID {
+		return nil
+	}
+
+	return s.txRunner.RunInTx(ctx, func(q *store.Queries) error {
+		if err := s.refreshTokenRepo.WithTx(q).RevokeFamily(ctx, record.FamilyID); err != nil {
+			return fmt.Errorf("failed to revoke token family: %w", err)
+		}
+		return nil
+	})
+}
+
 // Steps to Refresh
 // Decode JWT and validate its signature and expiration.
 // Find the database record using the complete JWT.
@@ -114,19 +152,24 @@ func (s *authService) Refresh(ctx context.Context, refreshToken string) (TokenPa
 		return TokenPair{}, ErrInvalidToken
 	}
 
-	if !record.RevokedAt.Valid {
-		if err := s.refreshTokenRepo.RevokeFamily(ctx, record.FamilyID); err != nil {
+	if record.RevokedAt.Valid {
+		if err := s.txRunner.RunInTx(ctx, func(q *store.Queries) error {
+			if err := s.refreshTokenRepo.WithTx(q).RevokeFamily(ctx, record.FamilyID); err != nil {
+				return fmt.Errorf("failed to revoke token family: %w", err)
+			}
+			return nil
+		}); err != nil {
 			return TokenPair{}, fmt.Errorf("failed to revoke token family: %w", err)
 		}
 		return TokenPair{}, ErrTokenReuse
 	}
 
 	now := time.Now().UTC()
-	if !record.ExpiresAt.Time.After(now) {
+	if !record.ExpiresAt.Valid || !record.ExpiresAt.Time.After(now) {
 		return TokenPair{}, ErrInvalidToken
 	}
 
-	user, err := s.userRepo.GetByID(ctx, record.ID)
+	user, err := s.userRepo.GetByID(ctx, record.UserID)
 	if err != nil {
 		return TokenPair{}, fmt.Errorf("failed to get user %w", err)
 	}
@@ -135,18 +178,34 @@ func (s *authService) Refresh(ctx context.Context, refreshToken string) (TokenPa
 		return TokenPair{}, ErrInvalidToken
 	}
 
-	if err := s.refreshTokenRepo.Revoke(ctx, record.ID); err != nil {
-		return TokenPair{}, fmt.Errorf("failed to revoke refresh token: %w", err)
-	}
+	var pair TokenPair
+	err = s.txRunner.RunInTx(ctx, func(q *store.Queries) error {
+		rtRepo := s.refreshTokenRepo.WithTx(q)
 
-	pair, err := s.issuePair(
-		ctx,
-		store.GetUserByEmailRow(user),
-		record.FamilyID,
-		record.FamilyStartedAt.Time,
-	)
+		if err := rtRepo.Revoke(ctx, record.ID); err != nil {
+			return fmt.Errorf("failed to revoke refresh token: %w", err)
+		}
+
+		issued, err := s.issuePair(
+			ctx,
+			store.GetUserByEmailRow{
+				ID:           user.ID,
+				Username:     user.Username,
+				Email:        user.Email,
+				PasswordHash: user.PasswordHash,
+			},
+			record.FamilyID,
+			record.FamilyStartedAt.Time,
+		)
+		if err != nil {
+			return fmt.Errorf("issue token pair: %w", err)
+		}
+
+		pair = issued
+		return nil
+	})
 	if err != nil {
-		return TokenPair{}, fmt.Errorf("issue token pair: %w", err)
+		return TokenPair{}, err
 	}
 
 	return pair, nil

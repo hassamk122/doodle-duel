@@ -9,6 +9,7 @@ import (
 )
 
 type RefreshTokenRepo interface {
+	WithTx(q *store.Queries) RefreshTokenRepo
 	GetByToken(ctx context.Context, token string) (store.GetByTokenRow, error)
 	Create(ctx context.Context, arg store.CreateRefreshTokenParams) (store.CreateRefreshTokenRow, error)
 	RevokeFamily(ctx context.Context, familyID pgtype.UUID) error
@@ -25,6 +26,16 @@ func NewRefreshTokenRepo(pool *pgxpool.Pool) RefreshTokenRepo {
 	return &refreshTokenRepo{
 		pool: pool,
 		q:    store.New(pool),
+	}
+}
+
+func (r *refreshTokenRepo) WithTx(q *store.Queries) RefreshTokenRepo {
+	if q == nil {
+		return r
+	}
+	return &refreshTokenRepo{
+		pool: r.pool,
+		q:    q,
 	}
 }
 

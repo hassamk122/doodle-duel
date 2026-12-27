@@ -10,6 +10,7 @@ import (
 	"github.com/hassamk122/doodle_duel/internal/modules/auth"
 	refreshtokens "github.com/hassamk122/doodle_duel/internal/modules/refresh_tokens"
 	"github.com/hassamk122/doodle_duel/internal/modules/users"
+	"github.com/hassamk122/doodle_duel/internal/platform/sql"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -33,7 +34,9 @@ func New(ctx context.Context, cfg *config.Config) (*http.Server, *pgxpool.Pool, 
 		return nil, nil, fmt.Errorf("create token service: %w", err)
 	}
 
-	authService := auth.NewAuthService(userRepo, refreshTokenRepo, *tokenService)
+	txRunner := sql.NewPgTxRunner(db)
+
+	authService := auth.NewAuthService(userRepo, refreshTokenRepo, *tokenService, txRunner)
 	router := NewRouter(authService)
 
 	loggingMiddleware := middleware.LoggingMiddleware(router)
