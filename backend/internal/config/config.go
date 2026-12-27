@@ -17,6 +17,7 @@ type Config struct {
 	databaseUrl           string
 	jwtSecret             string
 	jwtAlgorithm          string
+	jwtIssuer             string
 	accessTokenTTLMinutes int
 }
 
@@ -35,6 +36,7 @@ func LoadConfig() (*Config, error) {
 		databaseUrl:           os.Getenv("DATABASE_URL"),
 		jwtSecret:             os.Getenv("JWT_SECRET"),
 		jwtAlgorithm:          os.Getenv("JWT_ALGORITHM"),
+		jwtIssuer:             os.Getenv("JWT_ISSUER"),
 		accessTokenTTLMinutes: accessTokenTTL,
 	}, nil
 }
@@ -57,6 +59,10 @@ func (c *Config) GetJwtAlgorithm() string {
 
 func (c *Config) GetAccessTokenTTLMinutes() int {
 	return c.accessTokenTTLMinutes
+}
+
+func (c *Config) GetJwtIssuer() string {
+	return c.jwtIssuer
 }
 
 func ConnectToDatabase(ctx context.Context, dbUrl string) (*pgxpool.Pool, error) {

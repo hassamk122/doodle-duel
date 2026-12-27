@@ -26,6 +26,7 @@ func New(ctx context.Context, cfg *config.Config) (*http.Server, *pgxpool.Pool, 
 		Secret:                cfg.GetJwtSecret(),
 		Algorithm:             cfg.GetJwtAlgorithm(),
 		AccessTokenTTLMinutes: cfg.GetAccessTokenTTLMinutes(),
+		Issuer:                cfg.GetJwtIssuer(),
 	})
 	if err != nil {
 		db.Close()
