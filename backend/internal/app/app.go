@@ -1,32 +1,46 @@
 package app
 
 import (
-	"log"
+	"context"
+	"fmt"
 	"net/http"
 
 	"github.com/hassamk122/doodle_duel/internal/config"
 	"github.com/hassamk122/doodle_duel/internal/middleware"
 	"github.com/hassamk122/doodle_duel/internal/modules/auth"
+	refreshtokens "github.com/hassamk122/doodle_duel/internal/modules/refresh_tokens"
+	"github.com/hassamk122/doodle_duel/internal/modules/users"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func New(cfg *config.Config) *http.Server {
-	router := NewRouter()
+func New(ctx context.Context, cfg *config.Config) (*http.Server, *pgxpool.Pool, error) {
+	db, err := config.ConnectToDatabase(ctx, cfg.GetDatabaseUrl())
+	if err != nil {
+		return nil, nil, fmt.Errorf("connect to database: %w", err)
+	}
 
-	loggingMiddleware := middleware.LoggingMiddleware(router)
+	userRepo := users.NewUserRepo(db)
+	refreshTokenRepo := refreshtokens.NewRefreshTokenRepo(db)
 
-	_, err := auth.NewTokenService(auth.TokenConfig{
+	tokenService, err := auth.NewTokenService(auth.TokenConfig{
 		Secret:                cfg.GetJwtSecret(),
 		Algorithm:             cfg.GetJwtAlgorithm(),
 		AccessTokenTTLMinutes: cfg.GetAccessTokenTTLMinutes(),
 	})
 	if err != nil {
-		log.Fatalf("Failed to create token service: %v", err)
+		db.Close()
+		return nil, nil, fmt.Errorf("create token service: %w", err)
 	}
+
+	authService := auth.NewAuthService(userRepo, refreshTokenRepo, *tokenService)
+	router := NewRouter(authService)
+
+	loggingMiddleware := middleware.LoggingMiddleware(router)
 
 	server := &http.Server{
 		Addr:    ":" + cfg.GetServerPort(),
 		Handler: loggingMiddleware,
 	}
 
-	return server
+	return server, db, nil
 }

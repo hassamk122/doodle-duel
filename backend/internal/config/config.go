@@ -1,12 +1,13 @@
 package config
 
 import (
-	"database/sql"
+	"context"
 	"fmt"
 	"log"
 	"os"
 	"strconv"
 
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
 	_ "github.com/lib/pq"
 )
@@ -58,18 +59,19 @@ func (c *Config) GetAccessTokenTTLMinutes() int {
 	return c.accessTokenTTLMinutes
 }
 
-func ConnectToDatabase(dbUrl string) *sql.DB {
-	db, err := sql.Open("postgres", dbUrl)
+func ConnectToDatabase(ctx context.Context, dbUrl string) (*pgxpool.Pool, error) {
+	db, err := pgxpool.New(ctx, dbUrl)
 
 	if err != nil {
-		log.Fatalf("Unable to connect to database: %v\n", err)
+		return nil, fmt.Errorf("Unable to connect to database: %v\n", err)
 	}
 
-	if err := db.Ping(); err != nil {
-		log.Fatalf("Unable to ping database: %v\n", err)
+	if err := db.Ping(ctx); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("Unable to ping database: %v\n", err)
 	}
 
 	log.Println("Successfully connected to database")
 
-	return db
+	return db, nil
 }

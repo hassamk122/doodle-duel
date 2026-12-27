@@ -15,19 +15,23 @@ import (
 )
 
 func main() {
-	cfg, err := config.LoadConfig()
-	if err != nil {
-		log.Fatalf("Failed to load config: %v", err)
-	}
-
-	server := app.New(cfg)
-
 	ctx, stop := signal.NotifyContext(
 		context.Background(),
 		os.Interrupt,
 		syscall.SIGTERM,
 	)
 	defer stop()
+
+	cfg, err := config.LoadConfig()
+	if err != nil {
+		log.Fatalf("Failed to load config: %v", err)
+	}
+
+	server, db, err := app.New(ctx, cfg)
+	if err != nil {
+		log.Fatalf("Failed to initialize application: %v", err)
+	}
+	defer db.Close()
 
 	serverErrors := make(chan error, 1)
 
@@ -60,5 +64,5 @@ func main() {
 		}
 	}
 
-	log.Println("Server gracefully stopped")
+	log.Println("Server stopped")
 }

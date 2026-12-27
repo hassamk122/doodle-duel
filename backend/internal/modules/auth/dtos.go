@@ -25,3 +25,8 @@ type TokenPair struct {
 	AccessTokenExpiresIn  int       `json:"access_token_expires_in"`
 	RefreshTokenExpiresAt time.Time `json:"refresh_token_expires_at"`
 }
+
+type LoginResponse struct {
+	AccessToken string `json:"access_token"`
+	ExpiresIn   int    `json:"expires_in"`
+}

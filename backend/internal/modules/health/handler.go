@@ -5,13 +5,13 @@ import (
 	"net/http"
 )
 
-type healthHandler struct{}
+type HealthHandler struct{}
 
-func NewHealthHandler() *healthHandler {
-	return &healthHandler{}
+func NewHealthHandler() *HealthHandler {
+	return &HealthHandler{}
 }
 
-func (h *healthHandler) HealthCheck(res http.ResponseWriter, req *http.Request) {
+func (h *HealthHandler) HealthCheck(res http.ResponseWriter, req *http.Request) {
 	res.Header().Set("Content-Type", "application/json")
 	msg := map[string]string{
 		"message": "Server is running",
