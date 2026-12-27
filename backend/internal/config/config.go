@@ -5,15 +5,18 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strconv"
 
 	"github.com/joho/godotenv"
 	_ "github.com/lib/pq"
 )
 
 type Config struct {
-	serverPort         string
-	databaseUrl        string
-	refreshTokenSecret []byte
+	serverPort            string
+	databaseUrl           string
+	jwtSecret             string
+	jwtAlgorithm          string
+	accessTokenTTLMinutes int
 }
 
 func LoadConfig() (*Config, error) {
@@ -21,10 +24,17 @@ func LoadConfig() (*Config, error) {
 		return nil, fmt.Errorf("error loading .env file: %w", err)
 	}
 
+	accessTokenTTL, err := strconv.Atoi(os.Getenv("ACCESS_TOKEN_TTL"))
+	if err != nil {
+		return nil, fmt.Errorf("invalid ACCESS_TOKEN_TTL %w: ", err)
+	}
+
 	return &Config{
-		serverPort:         os.Getenv("SERVER_PORT"),
-		databaseUrl:        os.Getenv("DATABASE_URL"),
-		refreshTokenSecret: []byte(os.Getenv("REFRESH_TOKEN_SECRET")),
+		serverPort:            os.Getenv("SERVER_PORT"),
+		databaseUrl:           os.Getenv("DATABASE_URL"),
+		jwtSecret:             os.Getenv("JWT_SECRET"),
+		jwtAlgorithm:          os.Getenv("JWT_ALGORITHM"),
+		accessTokenTTLMinutes: accessTokenTTL,
 	}, nil
 }
 
@@ -36,8 +46,16 @@ func (c *Config) GetDatabaseUrl() string {
 	return c.databaseUrl
 }
 
-func (c *Config) GetRefreshTokenSecret() []byte {
-	return c.refreshTokenSecret
+func (c *Config) GetJwtSecret() string {
+	return c.jwtSecret
+}
+
+func (c *Config) GetJwtAlgorithm() string {
+	return c.jwtAlgorithm
+}
+
+func (c *Config) GetAccessTokenTTLMinutes() int {
+	return c.accessTokenTTLMinutes
 }
 
 func ConnectToDatabase(dbUrl string) *sql.DB {

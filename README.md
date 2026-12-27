@@ -12,3 +12,10 @@
 - air:
     Used for live-reloading
     Link: (https://github.com/air-verse/air)
+
+#### Useful Commands
+- To generate secret
+`openssl rand -base64 32`
+
+- To convert base64URL
+`echo -n "SECRET" | tr '+' '-' | tr '/' '_' | tr -d '='`
