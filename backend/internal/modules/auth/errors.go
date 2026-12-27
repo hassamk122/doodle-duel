@@ -3,8 +3,10 @@ package auth
 import "errors"
 
 var (
-	ErrUserAlreadyExists  = errors.New("user already exists")
-	ErrInvalidCredentials = errors.New("invalid credentials")
+	ErrUserAlreadyExists    = errors.New("user already exists")
+	ErrInvalidCredentials   = errors.New("invalid credentials")
+	ErrTokenReuse           = errors.New("refresh token reuse detected")
+	ErrRefreshTokenNotFound = errors.New("refresh token not found")
 )
 
 var (

@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -77,6 +78,78 @@ func (s *authService) Login(ctx context.Context, userDto LoginUserDTO) (TokenPai
 	familyID := pgtype.UUID{Bytes: uuid.New(), Valid: true}
 
 	return s.issuePair(ctx, user, familyID, now)
+}
+
+// Steps to Refresh
+// Decode JWT and validate its signature and expiration.
+// Find the database record using the complete JWT.
+// Verify that the JWT claims match the database record.
+// Detect reuse of an already revoked token.
+// Check expiration.
+// Retrieve associated user.
+// Revoke old token and issue a new pair.
+// These operations should eventually be wrapped in one transaction.
+func (s *authService) Refresh(ctx context.Context, refreshToken string) (TokenPair, error) {
+	payload, err := s.tokenService.Decode(refreshToken, RefreshToken)
+	if err != nil {
+		return TokenPair{}, err
+	}
+
+	record, err := s.refreshTokenRepo.GetByToken(ctx, refreshToken)
+	if err != nil {
+		if errors.Is(err, ErrRefreshTokenNotFound) {
+			return TokenPair{}, ErrInvalidToken
+		}
+		return TokenPair{}, fmt.Errorf("failed to get refresh token: %w", err)
+	}
+
+	if !record.UserID.Valid ||
+		uuid.UUID(record.UserID.Bytes) != payload.Subject ||
+		payload.FamilyID == nil || !record.FamilyID.Valid ||
+		uuid.UUID(record.FamilyID.Bytes) != *payload.FamilyID ||
+		payload.FamilyStartedAt == nil ||
+		!record.FamilyStartedAt.Valid ||
+		!record.FamilyStartedAt.Time.Equal(*payload.FamilyStartedAt) {
+
+		return TokenPair{}, ErrInvalidToken
+	}
+
+	if !record.RevokedAt.Valid {
+		if err := s.refreshTokenRepo.RevokeFamily(ctx, record.FamilyID); err != nil {
+			return TokenPair{}, fmt.Errorf("failed to revoke token family: %w", err)
+		}
+		return TokenPair{}, ErrTokenReuse
+	}
+
+	now := time.Now().UTC()
+	if !record.ExpiresAt.Time.After(now) {
+		return TokenPair{}, ErrInvalidToken
+	}
+
+	user, err := s.userRepo.GetByID(ctx, record.ID)
+	if err != nil {
+		return TokenPair{}, fmt.Errorf("failed to get user %w", err)
+	}
+
+	if !user.ID.Valid {
+		return TokenPair{}, ErrInvalidToken
+	}
+
+	if err := s.refreshTokenRepo.Revoke(ctx, record.ID); err != nil {
+		return TokenPair{}, fmt.Errorf("failed to revoke refresh token: %w", err)
+	}
+
+	pair, err := s.issuePair(
+		ctx,
+		store.GetUserByEmailRow(user),
+		record.FamilyID,
+		record.FamilyStartedAt.Time,
+	)
+	if err != nil {
+		return TokenPair{}, fmt.Errorf("issue token pair: %w", err)
+	}
+
+	return pair, nil
 }
 
 func (s *authService) issuePair(

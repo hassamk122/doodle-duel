@@ -93,6 +93,17 @@ func (q *Queries) GetByToken(ctx context.Context, token string) (GetByTokenRow, 
 	return i, err
 }
 
+const revoke = `-- name: Revoke :exec
+UPDATE refresh_tokens
+SET revoked_at = CURRENT_TIMESTAMP
+WHERE id = $1 AND revoked_at IS NULL
+`
+
+func (q *Queries) Revoke(ctx context.Context, id pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, revoke, id)
+	return err
+}
+
 const revokeAllForUser = `-- name: RevokeAllForUser :exec
 UPDATE refresh_tokens
 SET revoked_at = CURRENT_TIMESTAMP

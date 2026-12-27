@@ -12,6 +12,7 @@ type RefreshTokenRepo interface {
 	GetByToken(ctx context.Context, token string) (store.GetByTokenRow, error)
 	Create(ctx context.Context, arg store.CreateRefreshTokenParams) (store.CreateRefreshTokenRow, error)
 	RevokeFamily(ctx context.Context, familyID pgtype.UUID) error
+	Revoke(ctx context.Context, id pgtype.UUID) error
 	RevokeAllForUser(ctx context.Context, userID pgtype.UUID) error
 }
 
@@ -42,6 +43,10 @@ func (r *refreshTokenRepo) Create(
 
 func (r *refreshTokenRepo) RevokeFamily(ctx context.Context, familyID pgtype.UUID) error {
 	return r.q.RevokeFamily(ctx, familyID)
+}
+
+func (r *refreshTokenRepo) Revoke(ctx context.Context, id pgtype.UUID) error {
+	return r.q.Revoke(ctx, id)
 }
 
 func (r *refreshTokenRepo) RevokeAllForUser(ctx context.Context, userID pgtype.UUID) error {

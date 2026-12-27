@@ -18,7 +18,13 @@ UPDATE refresh_tokens
 SET revoked_at = CURRENT_TIMESTAMP
 WHERE family_id = $1 AND revoked_at IS NULL;
 
+
 -- name: RevokeAllForUser :exec
 UPDATE refresh_tokens
 SET revoked_at = CURRENT_TIMESTAMP
 WHERE user_id = $1 AND revoked_at IS NULL;
+
+-- name: Revoke :exec
+UPDATE refresh_tokens
+SET revoked_at = CURRENT_TIMESTAMP
+WHERE id = $1 AND revoked_at IS NULL;
