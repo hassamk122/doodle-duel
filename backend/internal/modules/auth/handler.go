@@ -14,6 +14,7 @@ type AuthHandler interface {
 	Register(res http.ResponseWriter, req *http.Request)
 	Login(res http.ResponseWriter, req *http.Request)
 	Logout(res http.ResponseWriter, req *http.Request)
+	Refresh(res http.ResponseWriter, req *http.Request)
 }
 
 type authHandler struct {
@@ -102,4 +103,32 @@ func (h *authHandler) Logout(res http.ResponseWriter, req *http.Request) {
 	ClearRefreshToken(res)
 
 	utils.RespondWithJSON(res, http.StatusOK, "Logout Successful", nil)
+}
+
+func (h *authHandler) Refresh(res http.ResponseWriter, req *http.Request) {
+	ctx := req.Context()
+	refreshTokenCookie, err := req.Cookie(string(RefreshToken))
+	if err != nil {
+		switch {
+		case errors.Is(err, http.ErrNoCookie):
+			utils.RespondWithJSON(res, http.StatusBadRequest, "Refresh token not provided", nil)
+		default:
+			log.Println(err)
+			utils.RespondWithJSON(res, http.StatusInternalServerError, "Server errror", nil)
+		}
+		return
+	}
+
+	tokenPair, err := h.authService.Refresh(ctx, refreshTokenCookie.Value)
+	if err != nil {
+		log.Printf("Error in refresh: %v", err)
+		utils.RespondWithJSON(res, http.StatusBadRequest, "Unauthorized request", nil)
+	}
+
+	SetRefreshToken(res, tokenPair)
+
+	utils.RespondWithJSON(res, http.StatusOK, "Refresh Successful", LoginResponse{
+		AccessToken: tokenPair.AccessToken,
+		ExpiresIn:   tokenPair.AccessTokenExpiresIn,
+	})
 }
