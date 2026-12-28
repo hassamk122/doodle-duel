@@ -6,5 +6,6 @@ func SetupAuthRoutes(mux *http.ServeMux, authHandler AuthHandler) {
 
 	mux.HandleFunc("POST /auth/register", authHandler.Register)
 	mux.HandleFunc("POST /auth/login", authHandler.Login)
+	mux.HandleFunc("POST /auth/logout", authHandler.Logout)
 
 }

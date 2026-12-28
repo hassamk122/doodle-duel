@@ -19,6 +19,8 @@ import (
 type AuthService interface {
 	Register(ctx context.Context, userDto CreateUserDTO) (RegisterInfo, error)
 	Login(ctx context.Context, userDto LoginUserDTO) (TokenPair, error)
+	Logout(ctx context.Context, refreshToken string) error
+	Refresh(ctx context.Context, refreshToken string) (TokenPair, error)
 }
 
 type authService struct {

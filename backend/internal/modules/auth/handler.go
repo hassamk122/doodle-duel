@@ -13,6 +13,7 @@ import (
 type AuthHandler interface {
 	Register(res http.ResponseWriter, req *http.Request)
 	Login(res http.ResponseWriter, req *http.Request)
+	Logout(res http.ResponseWriter, req *http.Request)
 }
 
 type authHandler struct {
@@ -77,4 +78,28 @@ func (h *authHandler) Login(res http.ResponseWriter, req *http.Request) {
 		AccessToken: tokenPair.AccessToken,
 		ExpiresIn:   tokenPair.AccessTokenExpiresIn,
 	})
+}
+
+func (h *authHandler) Logout(res http.ResponseWriter, req *http.Request) {
+	ctx := req.Context()
+	refreshToken, err := req.Cookie(string(RefreshToken))
+	if err != nil {
+		switch {
+		case errors.Is(err, http.ErrNoCookie):
+			utils.RespondWithJSON(res, http.StatusBadRequest, "Refresh token not provided", nil)
+		default:
+			log.Println(err)
+			utils.RespondWithJSON(res, http.StatusInternalServerError, "Server errror", nil)
+		}
+		return
+	}
+
+	if err := h.authService.Logout(ctx, refreshToken.Value); err != nil {
+		log.Printf("Error in logout: %v", err)
+		utils.RespondWithJSON(res, http.StatusBadRequest, "Unauthorized request", nil)
+	}
+
+	ClearRefreshToken(res)
+
+	utils.RespondWithJSON(res, http.StatusOK, "Logout Successful", nil)
 }

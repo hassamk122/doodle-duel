@@ -19,3 +19,15 @@ func SetRefreshToken(res http.ResponseWriter, pair TokenPair) {
 		SameSite: http.SameSiteLaxMode,
 	})
 }
+
+func ClearRefreshToken(res http.ResponseWriter) {
+	http.SetCookie(res, &http.Cookie{
+		Name:     string(RefreshToken),
+		Value:    "",
+		MaxAge:   -1,
+		HttpOnly: true,
+		Secure:   false,
+		Path:     "/auth",
+		SameSite: http.SameSiteLaxMode,
+	})
+}
