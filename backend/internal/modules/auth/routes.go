@@ -1,6 +1,8 @@
 package auth
 
-import "net/http"
+import (
+	"net/http"
+)
 
 func SetupAuthRoutes(mux *http.ServeMux, authHandler AuthHandler) {
 

@@ -10,7 +10,8 @@ family_id, family_started_at, expires_at, created_at;
 SELECT id, user_id, token, family_id, family_started_at, 
 expires_at, revoked_at, created_at
 FROM refresh_tokens 
-WHERE token = $1;
+WHERE token = $1
+FOR UPDATE;
 
 
 -- name: RevokeFamily :exec
@@ -24,7 +25,7 @@ UPDATE refresh_tokens
 SET revoked_at = CURRENT_TIMESTAMP
 WHERE user_id = $1 AND revoked_at IS NULL;
 
--- name: Revoke :exec
+-- name: Revoke :execrows
 UPDATE refresh_tokens
 SET revoked_at = CURRENT_TIMESTAMP
 WHERE id = $1 AND revoked_at IS NULL;

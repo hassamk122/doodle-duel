@@ -14,9 +14,8 @@ type LoginUserDTO struct {
 }
 
 type RegisterInfo struct {
-	Username     string `json:"username"`
-	Email        string `json:"email"`
-	PasswordHash []byte `json:"password_hash"`
+	Username string `json:"username"`
+	Email    string `json:"email"`
 }
 
 type TokenPair struct {

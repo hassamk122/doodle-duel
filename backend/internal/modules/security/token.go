@@ -1,6 +1,8 @@
-package auth
+package security
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"time"
@@ -9,23 +11,12 @@ import (
 	"github.com/google/uuid"
 )
 
-type TokenType string
-
-const (
-	AccessToken  TokenType = "access_token"
-	RefreshToken TokenType = "refresh_token"
-)
-
 var ErrInvalidToken = errors.New("invalid token")
 
-type TokenPayload struct {
-	Subject         uuid.UUID
-	JTI             uuid.UUID
-	Type            TokenType
-	ExpiresAt       time.Time
-	Role            string
-	FamilyID        *uuid.UUID
-	FamilyStartedAt *time.Time
+var allowedAlgorithms = map[string]bool{
+	"HS256": true,
+	"HS384": true,
+	"HS512": true,
 }
 
 type tokenClaims struct {
@@ -45,10 +36,11 @@ type TokenConfig struct {
 }
 
 type TokenService struct {
-	key       []byte
-	algorithm string
-	issuer    string
-	accessTTL time.Duration
+	key           []byte
+	algorithm     string
+	signingMethod jwt.SigningMethod
+	issuer        string
+	accessTTL     time.Duration
 }
 
 func NewTokenService(config TokenConfig) (*TokenService, error) {
@@ -60,12 +52,27 @@ func NewTokenService(config TokenConfig) (*TokenService, error) {
 		return nil, fmt.Errorf("invalid JWT configuration")
 	}
 
+	if !allowedAlgorithms[config.Algorithm] {
+		return nil, fmt.Errorf("unsupported JWT algorithm: %q", config.Algorithm)
+	}
+
+	method := jwt.GetSigningMethod(config.Algorithm)
+	if method == nil {
+		return nil, fmt.Errorf("signing method not found for algorithm: %q", config.Algorithm)
+	}
+
 	return &TokenService{
-		key:       []byte(config.Secret),
-		algorithm: config.Algorithm,
-		issuer:    config.Issuer,
-		accessTTL: time.Duration(config.AccessTokenTTLMinutes) * time.Minute,
+		key:           []byte(config.Secret),
+		algorithm:     config.Algorithm,
+		signingMethod: method,
+		issuer:        config.Issuer,
+		accessTTL:     time.Duration(config.AccessTokenTTLMinutes) * time.Minute,
 	}, nil
+}
+
+func HashToken(rawToken string) string {
+	sum := sha256.Sum256([]byte(rawToken))
+	return hex.EncodeToString(sum[:])
 }
 
 func (s *TokenService) AccessTTLSeconds() int64 {
@@ -73,10 +80,7 @@ func (s *TokenService) AccessTTLSeconds() int64 {
 }
 
 func (s *TokenService) encode(claims tokenClaims) (string, error) {
-	token := jwt.NewWithClaims(
-		jwt.GetSigningMethod(s.algorithm),
-		claims,
-	)
+	token := jwt.NewWithClaims(s.signingMethod, claims)
 	return token.SignedString(s.key)
 }
 
@@ -110,8 +114,7 @@ func (s *TokenService) CreateRefreshToken(
 	claims := tokenClaims{
 		Type:            RefreshToken,
 		FamilyID:        familyID.String(),
-		FamilyStartedAt: familyStartedAt.UTC().Format(time.RFC3339Nano),
-
+		FamilyStartedAt: familyStartedAt.UTC().Truncate(time.Microsecond).Format(time.RFC3339Nano),
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   userID.String(),
 			ID:        jti.String(),

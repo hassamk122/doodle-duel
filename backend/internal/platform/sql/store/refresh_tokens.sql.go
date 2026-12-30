@@ -64,6 +64,7 @@ SELECT id, user_id, token, family_id, family_started_at,
 expires_at, revoked_at, created_at
 FROM refresh_tokens 
 WHERE token = $1
+FOR UPDATE
 `
 
 type GetByTokenRow struct {
@@ -93,15 +94,18 @@ func (q *Queries) GetByToken(ctx context.Context, token string) (GetByTokenRow, 
 	return i, err
 }
 
-const revoke = `-- name: Revoke :exec
+const revoke = `-- name: Revoke :execrows
 UPDATE refresh_tokens
 SET revoked_at = CURRENT_TIMESTAMP
 WHERE id = $1 AND revoked_at IS NULL
 `
 
-func (q *Queries) Revoke(ctx context.Context, id pgtype.UUID) error {
-	_, err := q.db.Exec(ctx, revoke, id)
-	return err
+func (q *Queries) Revoke(ctx context.Context, id pgtype.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, revoke, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const revokeAllForUser = `-- name: RevokeAllForUser :exec

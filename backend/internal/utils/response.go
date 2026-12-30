@@ -2,6 +2,7 @@ package utils
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 )
 
@@ -11,10 +12,12 @@ type JSONResponse struct {
 }
 
 func RespondWithJSON(res http.ResponseWriter, statusCode int, msg string, data any) {
-	res.Header().Set("Content-type", "application/json")
+	res.Header().Set("Content-Type", "application/json")
 	res.WriteHeader(statusCode)
-	json.NewEncoder(res).Encode(JSONResponse{
+	if err := json.NewEncoder(res).Encode(JSONResponse{
 		Message: msg,
 		Data:    data,
-	})
+	}); err != nil {
+		log.Printf("failed to encode JSON response: %v", err)
+	}
 }
