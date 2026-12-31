@@ -1,0 +1,40 @@
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.sm {
+  width: 14px;
+  height: 14px;
+}
+
+.md {
+  width: 18px;
+  height: 18px;
+}
+
+.lg {
+  width: 22px;
+  height: 22px;
+}
+
+.ink {
+  color: var(--color-ink);
+}
+
+.white {
+  color: var(--color-surface);
+}
+
+.crimson {
+  color: var(--color-crimson);
+}
+
+.gold {
+  color: var(--color-gold);
+}
+
+.cyan {
+  color: var(--color-link);
+}

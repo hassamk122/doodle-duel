@@ -1,0 +1,20 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg);
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 36px var(--gutter) 56px;
+}
+
+@media (max-width: 860px) {
+  .main {
+    padding: 28px 16px 40px;
+  }
+}

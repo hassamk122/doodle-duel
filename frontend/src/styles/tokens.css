@@ -1,0 +1,35 @@
+:root {
+  /* Color Palette (sampled from Home design) */
+  --color-bg: #fbf8ff;
+  --color-surface: #ffffff;
+  --color-ink: #181a2e;
+  --color-ink-muted: #5b403f;
+  --color-crimson: #b7102a;
+  --color-crimson-hover: #990d23;
+  --color-cyan: #50d9fe;
+  --color-cyan-dark: #005c70;
+  --color-link: #00677d;
+  --color-gold: #ffb703;
+  --color-online: #18a957;
+  --color-surface-subtle: #f7f4fb;
+
+  /* Typography (@DoodleDuel - Design System) */
+  --font-display: 'Boogaloo', 'Trebuchet MS', sans-serif;
+  --font-body: 'Capriola', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Border Radii (matched to Home design) */
+  --radius-card-lg: 28px;
+  --radius-card-md: 20px;
+  --radius-card-sm: 16px;
+  --radius-media: 18px;
+  --radius-pill: 9999px;
+  --border-width: 2px;
+  --border-thin: var(--border-width) solid var(--color-ink);
+  --border-thick: var(--border-width) solid var(--color-ink);
+
+  /* Layout */
+  --header-height: 76px;
+  --container-max: 1216px;
+  --gutter: 32px;
+}

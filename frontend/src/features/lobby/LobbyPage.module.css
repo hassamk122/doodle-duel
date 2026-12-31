@@ -1,0 +1,19 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 50px;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(360px, 460px);
+  align-items: center;
+  gap: 48px;
+}
+
+@media (max-width: 1024px) {
+  .heroGrid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}

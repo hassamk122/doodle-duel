@@ -1,0 +1,23 @@
+.panel {
+  background-color: var(--color-surface);
+  border: var(--border-thick);
+  border-radius: var(--radius-card-lg);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 400;
+  color: var(--color-ink);
+}
+
+.copy {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--color-ink-muted);
+}

@@ -1,0 +1,98 @@
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.link {
+  display: inline-flex;
+  padding: 0;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  line-height: 1;
+  color: var(--color-ink);
+  white-space: nowrap;
+  user-select: none;
+  transition: 0.1s ease-in-out;
+}
+.link:hover:not(.active) {
+  border-color: var(--color-ink);
+}
+.link:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+}
+
+.face {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 22px;
+  border-radius: var(--radius-pill);
+}
+.face::before {
+  content: '';
+  position: absolute;
+  inset: 0 -6px 4px -6px;
+  border-radius: 0 0 50% 50% / 0 0 12px 12px;
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.label {
+  position: relative;
+  z-index: 1;
+}
+.shine,
+.shineDot {
+  position: absolute;
+  z-index: 1;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  pointer-events: none;
+}
+.shine {
+  top: 4px;
+  left: 12px;
+  width: 16px;
+  height: 3.5px;
+  transform: rotate(-8deg);
+}
+.shineDot {
+  top: 4px;
+  left: 31px;
+  width: 4px;
+  height: 3.5px;
+}
+
+.active {
+  padding-bottom: 4px;
+  border-color: var(--color-ink);
+  background-color: #007d9e;
+}
+.active:active {
+  padding-bottom: 0;
+  margin-bottom: 4px;
+  transform: translateY(4px);
+}
+.active .face {
+  padding: 8px 22px 10px;
+  background-color: #20b4dc;
+}
+.active .face::before {
+  background-color: #50d9fe;
+}
+.active .shine,
+.active .shineDot {
+  background-color: rgba(255, 255, 255, 0.55);
+}
+
+@media (max-width: 860px) {
+  .nav { gap: 6px; }
+  .face { padding: 7px 12px; }
+  .active .face { padding: 7px 12px 8px; }
+  .link { font-size: 13px; }
+}

@@ -1,0 +1,100 @@
+.button {
+  appearance: none;
+  display: inline-flex;
+  padding: 0 0 4px;
+  border: var(--border-thick);
+  border-radius: var(--radius-pill);
+  background-color: var(--btn-lip);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  transition: 0.1s ease-in-out;
+}
+.button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+.button:active:not(:disabled) {
+  padding-bottom: 0;
+  margin-bottom: 4px;
+  transform: translateY(4px);
+}
+.button:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+}
+
+.face {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 46px;
+  padding: 0 28px 2px;
+  border-radius: var(--radius-pill);
+  background-color: var(--btn-band);
+}
+.face::before {
+  content: '';
+  position: absolute;
+  inset: 0 -8px 5px -8px;
+  border-radius: 0 0 50% 50% / 0 0 18px 18px;
+  background-color: var(--btn-face);
+  transition: background-color 0.1s ease-in-out;
+  pointer-events: none;
+}
+.button:hover .face::before {
+  background-color: var(--btn-face-hover);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shine,
+.shineDot {
+  position: absolute;
+  z-index: 1;
+  border-radius: var(--radius-pill);
+  background-color: var(--btn-shine);
+  pointer-events: none;
+}
+.shine {
+  top: 5px;
+  left: 16px;
+  width: 24px;
+  height: 5px;
+  transform: rotate(-8deg);
+}
+.shineDot {
+  top: 4px;
+  left: 44px;
+  width: 6px;
+  height: 5px;
+}
+
+.primary {
+  --btn-lip: #680717;
+  --btn-band: #9e0c25;
+  --btn-face: #cc1635;
+  --btn-face-hover: #dc1f3f;
+  --btn-shine: rgba(255, 255, 255, 0.42);
+  color: var(--color-surface);
+}
+
+.secondary {
+  --btn-lip: #b7adc8;
+  --btn-band: #e0d7ee;
+  --btn-face: #f6f2fb;
+  --btn-face-hover: #ffffff;
+  --btn-shine: #ffffff;
+  color: var(--color-ink);
+}

@@ -1,0 +1,97 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: var(--border-thin);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+.neutral { background-color: var(--color-surface); }
+.subtle { background-color: var(--color-surface-subtle); }
+.cyan { background-color: var(--color-cyan); }
+.badge.compact { padding: 5px 12px; gap: 6px; }
+.badge.large { padding: 8px 16px; font-size: 14px; }
+
+.dot {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  background-color: var(--color-online);
+  border: var(--border-thick);
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+}
+.dot::before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background-color: #74f5a3;
+}
+
+.goldShell {
+  display: inline-flex;
+  padding: 0 0 3px;
+  border: var(--border-thick);
+  border-radius: var(--radius-pill);
+  background-color: #9e6b00;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.goldFace {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px 7px;
+  border-radius: var(--radius-pill);
+  background-color: #e09a00;
+}
+.goldShell.compact .goldFace { padding: 4px 12px 6px; }
+.goldFace::before {
+  content: '';
+  position: absolute;
+  inset: 0 -6px 4px -6px;
+  border-radius: 0 0 50% 50% / 0 0 12px 12px;
+  background-color: #ffc821;
+  pointer-events: none;
+}
+.goldContent {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.shine,
+.shineDot {
+  position: absolute;
+  z-index: 1;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+.shine {
+  top: 3px;
+  left: 10px;
+  width: 14px;
+  height: 3px;
+  transform: rotate(-8deg);
+}
+.shineDot {
+  top: 3px;
+  left: 27px;
+  width: 4px;
+  height: 3px;
+}
